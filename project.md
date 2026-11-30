@@ -8,7 +8,7 @@ DevSecOps Automated Security Gate & Policy-as-Code Lab: checking AWS S3 Terrafor
 
 Build and demonstrate an automated check that detects selected infrastructure misconfigurations. Configure and verify merge enforcement before describing it as an enforced gate.
 
-The broader university project remains a 12-week design. Our immediate presentation milestone is deliberately smaller: four weeks at 5–6 hours per week, approximately 20–24 hours total. The presentation date and instructor acceptance of this interim scope still need confirmation.
+The broader university project includes a 12-week academic outline for documentation. Use the session-based periods below to guide actual work. The presentation date and instructor acceptance of the interim scope still need confirmation.
 
 ## 3. Tasks
 
@@ -60,20 +60,33 @@ Start with public-access-block settings and/or versioning. Add explicit SSE-KMS 
 
 ## 7. Work plan
 
-### Current four-week presentation milestone
+### Session-based implementation plan
 
-| Week | Work | Evidence |
+Use these periods for actual work. Each session may take more than one sitting. Record only verified results in implementation.md.
+
+| Period | Session | Task and completion result |
 | --- | --- | --- |
-| 1 | Git basics, environment, small Terraform example, first local scan | Actual versions and first scan output |
-| 2 | Select rules; test violating and corrected examples | Expected/actual results and finding IDs |
-| 3 | Build Actions workflow; configure enforcement if available | Failed and passing PR checks; blocked-merge evidence if verified |
-| 4 | Fix problems, reproduce, document, rehearse | Demonstration and honest limitations |
+| 1 | 1A | Inspect the Ubuntu environment, tools, repository, branch and local changes. |
+| 1 | 1B | Record verified versions, practice branch, commit, push and PR. Skip this separate exercise if already comfortable. |
+| 2 | 2A | Write one small S3 Terraform example, starting with public access blocking or versioning. Explain how the settings relate to the bucket. |
+| 2 | 2B | Set provider requirements, initialize, format and validate. Review the generated provider lock file. |
+| 3 | 3A | Install Checkov and select one relevant built-in check. Record its ID and show a passing result for a scanned resource. |
+| 3 | 3B | Introduce one violation, confirm the intended finding, fix it and rerun. Record pass → expected fail → pass. |
+| 4 | 4A | Create a pull request workflow running the selected check against the intended directory. Inspect the Actions run. |
+| 4 | 4B | Demonstrate a failing configuration change and corrected result on the same pull request. |
+| 5 | 5A | Configure a required check where available and identify applicable bypasses. |
+| 5 | 5B | Demonstrate that a failing PR cannot merge for an account subject to the rule, then correct it. Claim enforcement only after verification. |
+| 6 | 6A | Reproduce from a fresh checkout and record commands, versions, findings and run links. |
+| 6 | 6B | Rehearse the presentation using the Terraform change and actual results. |
+| 7 — optional for first presentation | 7A | Write a custom Rego rule and test compliant and violating synthetic input. |
+| 7 — optional for first presentation | 7B | Generate a real Terraform plan, inspect JSON and evaluate it with the policy. Address unknown and missing values. |
+| 7 — optional for first presentation | 7C | Integrate policy tests and evaluation into CI, including violation and execution-error cases. |
 
-OPA is optional, not a condition for the first demonstration. If setup takes longer, present the verified local checks as an interim result rather than claiming CI is complete.
+Period 3 is a local demonstration; Period 4 adds automated CI; Period 5 verifies merge enforcement. Period 7 advances the original policy-as-code goal and can follow the first presentation. Actual AWS deployment is a separate decision.
 
 ### Broader 12-week academic outline
 
-This is a planning outline, not a statement that these weeks have been completed. The original start date is unconfirmed; the four-week milestone above is the current working priority.
+This outline is retained for academic documentation only. Do not use it to schedule sessions or infer completed work. The session-based implementation plan above guides actual work.
 
 | Week | Stage |
 | --- | --- |
