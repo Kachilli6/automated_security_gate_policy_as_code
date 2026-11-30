@@ -4,14 +4,18 @@
 
 DevSecOps Automated Security Gate & Policy-as-Code Lab, a university/portfolio project.
 Repository: https://github.com/Kachilli6/automated_security_gate_policy_as_code
-Broader academic design: 12 weeks. Immediate target: a small presentation within approximately one month.
-Available study time: 5–6 hours/week (20–24 hours total). Exact presentation date is not confirmed.
+Use the seven periods in project.md for implementation sessions. The 12-week outline is retained only for academic documentation and should not guide scheduling or imply completed work.
+Available study time: approximately 5–6 hours/week. Exact presentation date is not confirmed.
 
 Core: one small S3 Terraform example, selected Checkov checks, local fail → fix → pass evidence, and GitHub Actions PR checks.
 Verify required-check settings and blocked merging before claiming an enforced gate.
-OPA/Rego is optional; real Terraform plan evaluation and cloud deployment are outside the immediate milestone.
+Period 7 (OPA/Rego and real plan evaluation) is optional for the first presentation. Cloud deployment is a separate decision.
 S3 is the example infrastructure being checked, not a service hosted on the VM.
 
+
+## Session plan
+
+Follow the session-based periods in project.md. Begin with Period 1A, checking the current repository and the student's environment. Period 7 is optional for the first presentation.
 
 ## Verified state and evidence
 

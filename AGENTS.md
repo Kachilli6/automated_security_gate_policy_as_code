@@ -15,7 +15,7 @@ Inspect the current branch and open PRs when resuming. Repository files cannot r
 
 ## Working rules
 
-- Follow the current milestone in STATUS.md; preserve unrelated work.
+- Follow the session-based periods in project.md and current milestone in STATUS.md; preserve unrelated work. The 12-week outline is for academic documentation only, not session scheduling or evidence of completed work.
 - Use a branch and a reviewable pull request for repository edits.
 - Distinguish assistant-environment tests from student-VM tests.
 - Do not deploy AWS resources unless explicitly requested.

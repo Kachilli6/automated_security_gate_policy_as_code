@@ -6,7 +6,7 @@ A university and portfolio project about checking infrastructure changes before 
 
 ## First presentation milestone
 
-With 5–6 hours per week, build one small S3 Terraform example, demonstrate a Checkov violation and fix locally, and run selected checks on GitHub pull requests. Verify required-check settings and a blocked merge before claiming an enforced gate. OPA/Rego and real Terraform plan evaluation are later extensions. Initial scans do not deploy AWS resources.
+Follow the session-based periods in [project.md](project.md#7-work-plan). With about 5–6 hours per week, build one small S3 Terraform example, demonstrate a Checkov violation and fix locally, and run selected checks on GitHub pull requests. Verify required-check settings and a blocked merge before claiming an enforced gate. OPA/Rego and real Terraform plan evaluation are later extensions. Initial scans do not deploy AWS resources.
 
 ## Repository map
 
