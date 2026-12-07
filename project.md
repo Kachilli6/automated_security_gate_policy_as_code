@@ -105,7 +105,7 @@ This outline is retained for academic documentation only. Do not use it to sched
 
 ## 8. Current progress
 
-Period 2 adds the S3 Terraform example and provider requirements. Read STATUS.md for the review state and next session, and implementation.md for verification evidence.
+Period 2 added the S3 Terraform example and provider requirements. Period 3 verified a local Checkov pass → expected fail → pass for `CKV_AWS_53` in the assistant environment. Read STATUS.md for review state and implementation.md for verification evidence.
 
 ## 9. Problems and bugs
 

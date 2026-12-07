@@ -6,6 +6,10 @@ On 2026-12-07, `terraform init -backend=false` failed in the assistant sandbox b
 
 The sandboxed `terraform validate` then failed to load the provider schema. Terraform debug output showed that the AWS provider could not open its local Unix socket (`setsockopt: operation not permitted`). After approval to run with local socket access, the same validation command exited 0. Both retries succeeded in the assistant environment.
 
+## Checkov installation in the assistant sandbox
+
+On 2026-12-07, uv could not write to its default cache in the sandbox. Setting `UV_CACHE_DIR=/tmp/devsecops-uv-cache` let uv create the project virtual environment. The first `uv pip install` failed because sandbox DNS could not resolve PyPI. The same install with registry access exited 0, and `checkov --version` returned `3.2.495`.
+
 ## Design corrections already identified
 
 - Terraform generates plan JSON; OPA evaluates it. Plan JSON is not simply an HCL syntax tree.

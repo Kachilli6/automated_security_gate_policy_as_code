@@ -7,7 +7,7 @@ installed tools, local repository and branches were inspected.
 
 Session 1B was completed when [PR #12](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/12) merged.
 
-Period 2 adds a Terraform S3 example. Checkov, policy tests and CI are later sessions.
+Period 2 added the Terraform S3 example and merged in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13). Period 3 verified the first local Checkov rule in the assistant environment.
 
 ## Environment
 
@@ -43,9 +43,7 @@ environment for Checkov and its dependencies.
 The system Python 3.14.4 will remain unchanged.
 No system-wide pip installation is required.
 
-The project virtual environment has not been created yet.
-Checkov installation and compatibility testing are planned
-for Session 3A.
+The Session 1A VM baseline predates the isolated Checkov installation tested in the assistant environment during Session 3A.
 
 ### Repository environment
 
@@ -71,15 +69,15 @@ No terraform apply is planned. Terraform planning and OPA integration are later 
 
 ## Selected checks
 
-Not selected yet. For each check, record its ID, meaning, tool version, target resource, and the example that proves it works. Start with public-access blocking and/or versioning. Do not label every Checkov rule a CIS control.
+`CKV_AWS_53` checks that `block_public_acls` is enabled on `aws_s3_bucket_public_access_block`. Checkov 3.2.495 evaluated it on `aws_s3_bucket_public_access_block.lab`. This covers the one setting changed in Session 3B.
 
 ## Test results
 
 | Scenario | Expected result | Actual result |
 | --- | --- | --- |
-| Configuration meeting selected checks | Pass | Not run |
-| One deliberate violation | Fail with the expected finding | Not run |
-| Violation corrected | Pass | Not run |
+| Configuration meeting selected checks | Pass | Exit 0, 1 pass on `CKV_AWS_53` |
+| One deliberate violation | Fail with the expected finding | Exit 1, 1 failure on `CKV_AWS_53`, zero parse errors |
+| Violation corrected | Pass | Exit 0, 1 pass on `CKV_AWS_53`, zero parse errors |
 | Scanner cannot run or configuration cannot be read | Failed check, not a successful scan | Not run |
 | Failing PR with required-check enforcement | Merge blocked | Not run |
 
@@ -191,6 +189,42 @@ Assistant environment evidence, 2026-12-07, Linux AMD64, Terraform 1.14.7.
 | `terraform -chdir=configs init -backend=false -input=false -lockfile=readonly -no-color` | Exit 0. Terraform reused AWS provider 6.75.0 from the lock file. |
 
 The generated lock entry names `registry.terraform.io/hashicorp/aws`, records `6.75.0` under the `~> 6.75.0` constraint, and includes one `h1:` content checksum and 16 `zh:` archive checksums. Git tracks the lock file and ignores the downloaded `.terraform/` directory. No plan or deployment was run. Student-VM verification is pending.
+
+### Session 3A — Local Checkov install and baseline
+
+Verified on 2026-12-07 in the assistant environment using uv 0.13.10, Python 3.12.16, and Checkov 3.2.495. From the repository root, run:
+
+```sh
+uv venv --python 3.12.16 .venv
+uv pip install --python .venv/bin/python 'checkov==3.2.495'
+.venv/bin/checkov --version
+.venv/bin/checkov --directory configs --framework terraform --check CKV_AWS_53 --skip-download --compact
+```
+
+`--framework terraform` selects Terraform configuration scanning. `--check` selects the rule ID, and `--skip-download` uses the built-in policy without downloading platform data. The baseline exited 0 with one pass and zero failures or skips. The result named `CKV_AWS_53`, resource `aws_s3_bucket_public_access_block.lab`, and `main.tf:5–12`.
+
+### Session 3B — Controlled violation and fix
+
+From the same repository root, copy the Terraform example to a temporary directory and change only `block_public_acls`.
+
+```sh
+demo_dir=$(mktemp -d)
+cp configs/main.tf "$demo_dir/main.tf"
+sed -i 's/block_public_acls       = true/block_public_acls       = false/' "$demo_dir/main.tf"
+.venv/bin/checkov --directory "$demo_dir" --framework terraform --check CKV_AWS_53 --skip-download --output json
+echo $?
+```
+
+The scan exited 1 with exactly one failed result for `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab`, zero passes, zero skips, and zero parsing errors. Confirm the check ID and resource in `results.failed_checks` before treating exit 1 as the expected failure.
+
+```sh
+sed -i 's/block_public_acls       = false/block_public_acls       = true/' "$demo_dir/main.tf"
+cmp configs/main.tf "$demo_dir/main.tf"
+.venv/bin/checkov --directory "$demo_dir" --framework terraform --check CKV_AWS_53 --skip-download --output json
+echo $?
+```
+
+The fixed copy matched `configs/main.tf` byte for byte. Checkov exited 0 with exactly one pass on the same check and resource, zero failures, zero skips, and zero parsing errors. A final scan of `configs/` also exited 0. The scans used static HCL and required no AWS deployment. Student-VM reproduction is pending.
 
 Copy this short entry after real work:
 - Date and task:
