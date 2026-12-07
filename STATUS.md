@@ -47,7 +47,7 @@ Detailed environment evidence is recorded in implementation.md.
 
 ## Current and next session
 
-Period 2 merged in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13) at `eab9bcf`. Period 3 evidence is on branch `lab/period-3-checkov` for review.
+Period 2 merged in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13) at `eab9bcf`. Period 3 evidence is open for review in [PR #14](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/14) from `lab/period-3-checkov`, commit `e7d207c`.
 
 Next task: repeat the [Period 3 scans](implementation.md#session-3a--local-checkov-install-and-baseline) on the student VM. Session 4A then adds the same selected check against `configs/` on pull requests.
 
