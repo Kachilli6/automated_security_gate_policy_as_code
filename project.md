@@ -105,9 +105,7 @@ This outline is retained for academic documentation only. Do not use it to sched
 
 ## 8. Current progress
 
-Repository organization and planning are complete; executable implementation is not.
-The repository review found documentation only. VM installations and test results remain unverified.
-Read STATUS.md for the next task and implementation.md for actual execution evidence.
+Period 2 adds the S3 Terraform example and provider requirements. Read STATUS.md for the review state and next session, and implementation.md for verification evidence.
 
 ## 9. Problems and bugs
 
