@@ -12,25 +12,13 @@ Verify required-check settings and blocked merging before claiming an enforced g
 Period 7 (OPA/Rego and real plan evaluation) is optional for the first presentation. Cloud deployment is a separate decision.
 S3 is the example infrastructure being checked, not a service hosted on the VM.
 
-## Session plan
+## Session plan and evidence
 
-Follow the session-based periods in project.md.
-
-- Session 1A: Completed.
-- Session 1B: In progress.
-- Session 2A: Next implementation session.
-- Sessions 2B–7C: Pending.
-
-Period 7 remains optional for the first presentation.
-
-## Verified state and evidence
-
-- PR #1 organized the original documentation and was merged.
-- PR #8 simplified the repository and was merged.
-- Main inspected at commit `7b0732beaacb782cf0a792408dca43f7b2a13897`: seven documentation/configuration files, no executable Terraform, Rego, or workflow.
-- No local security scans, policy tests, or automated gate results are verified.
-- Branch protection has not been rechecked; enforcement is unverified.
-- Issues #2–#7 describe the older broader backlog. The current milestone takes priority.
+- Sessions 1A and 1B are complete. The Period 1 documentation merged in [PR #12](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/12).
+- Session 2A added a single S3 bucket and attached all four Block Public Access settings.
+- Session 2B passed Terraform initialization, formatting and validation in the assistant environment. The lock file pins AWS provider 6.75.0, and read-only initialization reused that version.
+- Student-VM Terraform reproduction is pending. No AWS resources were deployed.
+- Sessions 3A–7C are pending. Checkov scans, GitHub Actions, and merge enforcement have yet to be verified.
 
 ## Environment and unknowns
 
@@ -52,31 +40,15 @@ Use uv to isolate Python dependencies from the system Python.
 
 The Git repository uses HTTPS.
 Git author identity is configured locally.
-Push authentication remains unverified.
+The Period 1 branch was pushed to GitHub. The Terraform CLI was last checked on the student VM during Session 1A.
 
 Detailed environment evidence is recorded in implementation.md.
 
 ## Current and next session
 
-Current session: 1B.
+Period 2 is open for review in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13) from branch `lab/period-2-s3`. The Terraform changes are in commit `ce99100`. Period 2 remains unmerged.
 
-Remaining tasks:
-
-1. Review documentation changes.
-2. Stage and commit the changes.
-3. Push the documentation branch.
-4. Create and review a pull request.
-5. Record the final result and merge the changes.
-
-Next implementation session: 2A.
-
-Goal: Write a small AWS S3 Terraform configuration,
-starting with public access blocking or versioning.
-
-Terraform installation and configuration validation
-will be addressed during Period 2.
-
-No AWS deployment is planned.
+Next task: install Terraform 1.14.7 on the student VM and repeat the [Session 2B checks](implementation.md#session-2b--terraform-initialization-and-validation). Then start Session 3A by installing Checkov with uv and selecting one built-in check for S3 Block Public Access.
 
 ## How to resume in a new chat
 

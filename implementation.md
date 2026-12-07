@@ -5,11 +5,9 @@
 Session 1A completed: the Ubuntu development environment,
 installed tools, local repository and branches were inspected.
 
-Session 1B in progress: Git identity was configured and a
-dedicated documentation branch was created.
+Session 1B was completed when [PR #12](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/12) merged.
 
-No executable Terraform configuration, security scan,
-policy test or CI run has been implemented yet.
+Period 2 adds a Terraform S3 example. Checkov, policy tests and CI are later sessions.
 
 ## Environment
 
@@ -152,9 +150,47 @@ The main branch was synchronized successfully.
 The documentation branch was created.
 Git author identity was configured locally.
 
-Commit, push and pull request: Pending.
+Commit `5ce0672` was pushed and merged through [PR #12](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/12).
 
-Status: In progress.
+Status: Completed.
+
+### Session 2A — S3 Block Public Access
+
+`configs/main.tf` defines one S3 bucket. The `bucket_prefix` lets Terraform generate a bucket name with the lab prefix if deployed later. The separate Block Public Access resource uses `aws_s3_bucket.lab.id` to target that bucket, which also gives Terraform a dependency on the bucket.
+
+| Setting | Effect |
+| --- | --- |
+| `block_public_acls` | Reject new requests that set a public access control list (ACL). |
+| `ignore_public_acls` | Ignore public access granted by existing ACLs. |
+| `block_public_policy` | Reject a new or updated bucket policy that grants public access. |
+| `restrict_public_buckets` | When the bucket has a public policy, restrict access to authorized principals in the bucket owner's account and AWS services. |
+
+See the [AWS provider resource documentation](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block).
+
+### Session 2B — Terraform initialization and validation
+
+Use [HashiCorp's Terraform 1.14.7 release](https://releases.hashicorp.com/terraform/1.14.7/) to install the Linux AMD64 CLI on the student VM. The example accepts Terraform 1.14 patch releases from 1.14.7 onward. It accepts AWS provider 6.75 patch releases, with the exact selection recorded in the lock file.
+
+Run these from the repository root after installing Terraform. Initialization downloads the provider, formatting normalizes the HCL, and validation checks the configuration using the provider schema. These steps require no AWS credentials.
+
+```sh
+terraform version
+terraform -chdir=configs init -backend=false -input=false -lockfile=readonly
+terraform -chdir=configs fmt -check -diff
+terraform -chdir=configs validate
+cat configs/.terraform.lock.hcl
+```
+
+Assistant environment evidence, 2026-12-07, Linux AMD64, Terraform 1.14.7.
+
+| Command | Observed result |
+| --- | --- |
+| `terraform -chdir=configs init -backend=false -input=false -no-color` | Exit 0 with registry access. Installed AWS provider 6.75.0, signed by HashiCorp, and generated the lock file. |
+| `terraform -chdir=configs fmt` and `terraform -chdir=configs fmt -check -diff` | Both exited 0. The check reported no diffs. |
+| `terraform -chdir=configs validate -no-color` | Exit 0 with the provider's local socket available. Terraform reported `Success! The configuration is valid.` |
+| `terraform -chdir=configs init -backend=false -input=false -lockfile=readonly -no-color` | Exit 0. Terraform reused AWS provider 6.75.0 from the lock file. |
+
+The generated lock entry names `registry.terraform.io/hashicorp/aws`, records `6.75.0` under the `~> 6.75.0` constraint, and includes one `h1:` content checksum and 16 `zh:` archive checksums. Git tracks the lock file and ignores the downloaded `.terraform/` directory. No plan or deployment was run. Student-VM verification is pending.
 
 Copy this short entry after real work:
 - Date and task:

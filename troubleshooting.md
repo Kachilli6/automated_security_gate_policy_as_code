@@ -1,6 +1,10 @@
 # Problems and fixes
 
-No runtime bug has been reproduced for this project yet.
+## Terraform provider setup in the assistant sandbox
+
+On 2026-12-07, `terraform init -backend=false` failed in the assistant sandbox because DNS access to the Terraform registry was blocked. After approval to run with registry access, the same command installed the signed provider and generated its lock file.
+
+The sandboxed `terraform validate` then failed to load the provider schema. Terraform debug output showed that the AWS provider could not open its local Unix socket (`setsockopt: operation not permitted`). After approval to run with local socket access, the same validation command exited 0. Both retries succeeded in the assistant environment.
 
 ## Design corrections already identified
 
