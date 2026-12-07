@@ -10,6 +10,8 @@ The sandboxed `terraform validate` then failed to load the provider schema. Terr
 
 On 2026-12-07, uv could not write to its default cache in the sandbox. Setting `UV_CACHE_DIR=/tmp/devsecops-uv-cache` let uv create the project virtual environment. The first `uv pip install` failed because sandbox DNS could not resolve PyPI. The same install with registry access exited 0, and `checkov --version` returned `3.2.495`.
 
+During VM reproduction, the sandbox also blocked `gh pr list` from reaching GitHub and blocked `uv python list --only-installed` from writing its cache lock. GitHub's connector confirmed the PR state, `git fetch origin main` with network access confirmed the merge commit, and the same uv listing succeeded with `UV_CACHE_DIR=/tmp/devsecops-uv-cache`. The verification commands then ran directly on the VM.
+
 ## Design corrections already identified
 
 - Terraform generates plan JSON; OPA evaluates it. Plan JSON is not simply an HCL syntax tree.

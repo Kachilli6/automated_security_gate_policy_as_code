@@ -188,7 +188,7 @@ Assistant environment evidence, 2026-12-07, Linux AMD64, Terraform 1.14.7.
 | `terraform -chdir=configs validate -no-color` | Exit 0 with the provider's local socket available. Terraform reported `Success! The configuration is valid.` |
 | `terraform -chdir=configs init -backend=false -input=false -lockfile=readonly -no-color` | Exit 0. Terraform reused AWS provider 6.75.0 from the lock file. |
 
-The generated lock entry names `registry.terraform.io/hashicorp/aws`, records `6.75.0` under the `~> 6.75.0` constraint, and includes one `h1:` content checksum and 16 `zh:` archive checksums. Git tracks the lock file and ignores the downloaded `.terraform/` directory. No plan or deployment was run. Student-VM verification is pending.
+The generated lock entry names `registry.terraform.io/hashicorp/aws`, records `6.75.0` under the `~> 6.75.0` constraint, and includes one `h1:` content checksum and 16 `zh:` archive checksums. Git tracks the lock file and ignores the downloaded `.terraform/` directory. No plan or deployment was run.
 
 ### Session 3A — Local Checkov install and baseline
 
@@ -224,7 +224,32 @@ cmp configs/main.tf "$demo_dir/main.tf"
 echo $?
 ```
 
-The fixed copy matched `configs/main.tf` byte for byte. Checkov exited 0 with exactly one pass on the same check and resource, zero failures, zero skips, and zero parsing errors. A final scan of `configs/` also exited 0. The scans used static HCL and required no AWS deployment. Student-VM reproduction is pending.
+The fixed copy matched `configs/main.tf` byte for byte. Checkov exited 0 with exactly one pass on the same check and resource, zero failures, zero skips, and zero parsing errors. A final scan of `configs/` also exited 0. The scans used static HCL and required no AWS deployment.
+
+### Student VM reproduction — Sessions 2B, 3A and 3B
+
+On 2026-12-07, Codex ran these checks directly on the student VMware VM (Ubuntu 26.04.1 LTS, x86_64) at `0d5d446`. The version commands all exited 0. The run reused Terraform 1.14.7 at `/tmp/devsecops-tf-1.14.7/terraform` and Checkov 3.2.495 in `.venv`, with Python 3.12.16 and uv 0.13.10.
+
+| Terraform command | Exit | Result |
+| --- | --- | --- |
+| `terraform -chdir=configs init -backend=false -input=false -lockfile=readonly -no-color` | 0 | Reused locked AWS provider 6.75.0 |
+| `terraform -chdir=configs fmt -check -diff` | 0 | No formatting differences |
+| `terraform -chdir=configs validate -no-color` | 0 | Configuration valid |
+
+Each scan used `.venv/bin/checkov --directory "$scan_dir" --framework terraform --check CKV_AWS_53 --skip-download --output json`. The JSON identified `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab` at `main.tf:5–12` in all four runs.
+
+| Scan directory and change | Exit | Passed | Failed | Skipped | Parse errors |
+| --- | --- | --- | --- | --- | --- |
+| `configs/` baseline | 0 | 1 | 0 | 0 | 0 |
+| Temporary copy with `block_public_acls = false` | 1 | 0 | 1 | 0 | 0 |
+| Temporary copy restored to `true` | 0 | 1 | 0 | 0 | 0 |
+| `configs/` final scan | 0 | 1 | 0 | 0 | 0 |
+
+`cmp` exited 0 for the restored copy and `git diff --exit-code HEAD -- configs` exited 0. The temporary copy was removed. No AWS resources were deployed.
+
+### Session 4A — Checkov on pull requests
+
+`.github/workflows/security-checks.yml` runs on `pull_request` with read-only repository access and no AWS credentials. It uses an Ubuntu 24.04 runner, Python 3.12.16, Checkov 3.2.495, and action commit SHAs. The job runs `checkov --directory configs --framework terraform --check CKV_AWS_53 --skip-download --compact` so a failed check gives the job a failing exit code.
 
 Copy this short entry after real work:
 - Date and task:
