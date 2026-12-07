@@ -18,8 +18,8 @@ S3 is the example infrastructure being checked, not a service hosted on the VM.
 - Session 2A added a single S3 bucket and attached all four Block Public Access settings.
 - Session 2B passed Terraform initialization, formatting and validation in the assistant environment. The lock file pins AWS provider 6.75.0, and read-only initialization reused that version.
 - Sessions 3A and 3B passed in the assistant environment. Checkov 3.2.495 reported pass → expected fail → pass for `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab`.
-- Student-VM Terraform and Checkov reproduction is pending. No AWS resources were deployed.
-- Sessions 4A–7C are pending. GitHub Actions and merge enforcement have yet to be verified.
+- Student-VM reproduction passed. Terraform 1.14.7 reused AWS provider 6.75.0. Checkov 3.2.495 confirmed the expected exit sequence `0 → 1 → 0` and a final pass on `configs/`. No AWS resources were deployed.
+- Sessions 4A and 4B passed their demonstrations in GitHub Actions. The same PR showed a passing baseline, the expected failure, and a passing correction. Sessions 5A–7C are pending.
 
 ## Environment and unknowns
 
@@ -47,9 +47,11 @@ Detailed environment evidence is recorded in implementation.md.
 
 ## Current and next session
 
-Period 2 merged in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13) at `eab9bcf`. Period 3 evidence is open for review in [PR #14](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/14) from `lab/period-3-checkov`, commit `e7d207c`.
+Period 2 merged in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13) at `eab9bcf`. Period 3 assistant-environment evidence merged in [PR #14](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/14) at `0d5d446`. The [student VM results](implementation.md#student-vm-reproduction--sessions-2b-3a-and-3b) are recorded separately.
 
-Next task: repeat the [Period 3 scans](implementation.md#session-3a--local-checkov-install-and-baseline) on the student VM. Session 4A then adds the same selected check against `configs/` on pull requests.
+Period 4 is open for review in [PR #15](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/15) from `lab/session-4a-checkov-pr`. The deliberate change at `3cdd82b` produced the [expected failure](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/47827925060), and `bebc074` restored the [passing configuration](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/47828106109). No blocker for review. Required-check merge enforcement remains unverified.
+
+Next task: review PR #15. In Session 5A, check whether the repository supports requiring the Checkov job before merge.
 
 ## How to resume in a new chat
 
