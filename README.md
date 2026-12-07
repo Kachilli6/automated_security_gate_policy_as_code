@@ -2,7 +2,7 @@
 
 A university and portfolio project about checking infrastructure changes before they are merged.
 
-**Current status:** the Period 2 Terraform example is in `configs/`. See [STATUS.md](STATUS.md) for verification and review status.
+**Current status:** the Terraform example is in `configs/`, and the selected Checkov rule has a local pass → fail → pass demonstration. See [STATUS.md](STATUS.md) for verification and review status.
 
 ## First presentation milestone
 
@@ -27,12 +27,11 @@ We will add these files when their implementation begins:
 
 | Planned file | Responsibility |
 | --- | --- |
-| `examples/insecure/main.tf` | Deliberate violation scanned separately as an expected failure |
 | `.github/workflows/security-checks.yml` | Run the selected checks on pull requests |
 | `.checkov.yaml` | Optional shared Checkov configuration, if CLI options become repetitive |
 | `policy/s3_policy.rego` and tests | Optional OPA extension after the main demonstration works |
 
-Terraform reads the `.tf` files in `configs/` together. See [the Period 2 session notes](implementation.md#session-2b--terraform-initialization-and-validation) for the commands to repeat on the Ubuntu VM.
+Terraform reads the `.tf` files in `configs/` together. The [Terraform validation](implementation.md#session-2b--terraform-initialization-and-validation) and [Checkov scan](implementation.md#session-3a--local-checkov-install-and-baseline) instructions can be repeated on the Ubuntu VM. The deliberate violation uses a temporary copy outside `configs/`.
 
 ## How to work
 

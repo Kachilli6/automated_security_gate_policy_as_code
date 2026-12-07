@@ -17,12 +17,13 @@ S3 is the example infrastructure being checked, not a service hosted on the VM.
 - Sessions 1A and 1B are complete. The Period 1 documentation merged in [PR #12](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/12).
 - Session 2A added a single S3 bucket and attached all four Block Public Access settings.
 - Session 2B passed Terraform initialization, formatting and validation in the assistant environment. The lock file pins AWS provider 6.75.0, and read-only initialization reused that version.
-- Student-VM Terraform reproduction is pending. No AWS resources were deployed.
-- Sessions 3A–7C are pending. Checkov scans, GitHub Actions, and merge enforcement have yet to be verified.
+- Sessions 3A and 3B passed in the assistant environment. Checkov 3.2.495 reported pass → expected fail → pass for `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab`.
+- Student-VM Terraform and Checkov reproduction is pending. No AWS resources were deployed.
+- Sessions 4A–7C are pending. GitHub Actions and merge enforcement have yet to be verified.
 
 ## Environment and unknowns
 
-Verified student VM:
+Student VM baseline verified in Session 1A:
 
 - Ubuntu 26.04.1 LTS, x86_64.
 - 2 vCPU, 3.3 GiB RAM, 3.8 GiB swap.
@@ -46,9 +47,9 @@ Detailed environment evidence is recorded in implementation.md.
 
 ## Current and next session
 
-Period 2 is open for review in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13) from branch `lab/period-2-s3`. The Terraform changes are in commit `ce99100`. Period 2 remains unmerged.
+Period 2 merged in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13) at `eab9bcf`. Period 3 evidence is open for review in [PR #14](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/14) from `lab/period-3-checkov`, commit `e7d207c`.
 
-Next task: install Terraform 1.14.7 on the student VM and repeat the [Session 2B checks](implementation.md#session-2b--terraform-initialization-and-validation). Then start Session 3A by installing Checkov with uv and selecting one built-in check for S3 Block Public Access.
+Next task: repeat the [Period 3 scans](implementation.md#session-3a--local-checkov-install-and-baseline) on the student VM. Session 4A then adds the same selected check against `configs/` on pull requests.
 
 ## How to resume in a new chat
 
