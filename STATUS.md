@@ -19,7 +19,7 @@ S3 is the example infrastructure being checked, not a service hosted on the VM.
 - Session 2B passed Terraform initialization, formatting and validation in the assistant environment. The lock file pins AWS provider 6.75.0, and read-only initialization reused that version.
 - Sessions 3A and 3B passed in the assistant environment. Checkov 3.2.495 reported pass → expected fail → pass for `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab`.
 - Student-VM reproduction passed. Terraform 1.14.7 reused AWS provider 6.75.0. Checkov 3.2.495 confirmed the expected exit sequence `0 → 1 → 0` and a final pass on `configs/`. No AWS resources were deployed.
-- Session 4A is in progress on `lab/session-4a-checkov-pr`. Sessions 4B–7C are pending.
+- Session 4A passed in GitHub Actions. Sessions 4B–7C are pending.
 
 ## Environment and unknowns
 
@@ -49,7 +49,9 @@ Detailed environment evidence is recorded in implementation.md.
 
 Period 2 merged in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13) at `eab9bcf`. Period 3 assistant-environment evidence merged in [PR #14](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/14) at `0d5d446`. The [student VM results](implementation.md#student-vm-reproduction--sessions-2b-3a-and-3b) are recorded separately.
 
-Next task: run and inspect the Session 4A pull request check.
+Session 4A is open for review in [PR #15](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/15) from `lab/session-4a-checkov-pr`. The [GitHub Actions run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/47826864482) passed at `49375eb`. No blocker for review. Required-check merge enforcement remains unverified.
+
+Next task: review PR #15, then demonstrate the failing and corrected PR scans in Session 4B.
 
 ## How to resume in a new chat
 

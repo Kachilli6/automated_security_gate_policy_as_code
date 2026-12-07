@@ -251,6 +251,8 @@ Each scan used `.venv/bin/checkov --directory "$scan_dir" --framework terraform 
 
 `.github/workflows/security-checks.yml` runs on `pull_request` with read-only repository access and no AWS credentials. It uses an Ubuntu 24.04 runner, Python 3.12.16, Checkov 3.2.495, and action commit SHAs. The job runs `checkov --directory configs --framework terraform --check CKV_AWS_53 --skip-download --compact` so a failed check gives the job a failing exit code.
 
+On 2026-12-07, `gh run watch 47826864482 --exit-status` exited 0 for [PR #15's hosted run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/47826864482) at `49375eb`. The job log showed Checkov 3.2.495 and one pass, zero failures, and zero skips. The pass was `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab` at `main.tf:5–12`. The PR failure and correction demonstration belongs to Session 4B.
+
 Copy this short entry after real work:
 - Date and task:
 - Commit / PR:
