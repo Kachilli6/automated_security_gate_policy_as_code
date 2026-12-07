@@ -46,7 +46,7 @@ Detailed environment evidence is recorded in implementation.md.
 
 ## Current and next session
 
-Period 2 is on branch `lab/period-2-s3`, based on `main` at `279cc72`, for pull request review. Period 2 remains unmerged.
+Period 2 is open for review in [PR #13](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/13) from branch `lab/period-2-s3`. The Terraform changes are in commit `ce99100`. Period 2 remains unmerged.
 
 Next task: install Terraform 1.14.7 on the student VM and repeat the [Session 2B checks](implementation.md#session-2b--terraform-initialization-and-validation). Then start Session 3A by installing Checkov with uv and selecting one built-in check for S3 Block Public Access.
 
