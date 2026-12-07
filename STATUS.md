@@ -12,10 +12,16 @@ Verify required-check settings and blocked merging before claiming an enforced g
 Period 7 (OPA/Rego and real plan evaluation) is optional for the first presentation. Cloud deployment is a separate decision.
 S3 is the example infrastructure being checked, not a service hosted on the VM.
 
-
 ## Session plan
 
-Follow the session-based periods in project.md. Begin with Period 1A, checking the current repository and the student's environment. Period 7 is optional for the first presentation.
+Follow the session-based periods in project.md.
+
+- Session 1A: Completed.
+- Session 1B: In progress.
+- Session 2A: Next implementation session.
+- Sessions 2B–7C: Pending.
+
+Period 7 remains optional for the first presentation.
 
 ## Verified state and evidence
 
@@ -28,22 +34,49 @@ Follow the session-based periods in project.md. Begin with Period 1A, checking t
 
 ## Environment and unknowns
 
-Student environment: Ubuntu VM in VirtualBox on Windows, based on reported setup.
-Confirm the VM is usable and check current OS, Git, Python, Terraform, and Checkov versions.
-Editor, local clone path, active branch, uncommitted changes, and GitHub authentication method are not yet verified.
-The assistant environment is separate: assistant tool execution does not install anything on the student's VM.
-No runtime blocker has been reproduced. Do not request passwords, tokens, or private keys in chat.
+Verified student VM:
 
-## Next session: a start
+- Ubuntu 26.04.1 LTS, x86_64.
+- 2 vCPU, 3.3 GiB RAM, 3.8 GiB swap.
+- 22 GiB available disk space.
+- Git 2.53.0.
+- System Python 3.14.4.
+- uv 0.13.10.
+- uv-managed Python 3.12.16.
+- Terraform and Checkov not available in PATH.
+- OPA and GitHub CLI not available in PATH.
 
-Goal: a usable local checkout and a clear environment record; first scan is the next milestone.
-1. Read AGENTS.md, this file, and README.md; inspect main and open PRs for newer changes.
-2. Check the student's OS and installed tools with read-only version commands.
-4. If no checkout exists, clone the repository. If one exists, inspect git status and the active branch before updating; preserve uncommitted work.
-5. Practice a small branch/edit/commit/push change by recording verified environment details in implementation.md.
-6. Review the diff and open a PR. Update this handoff.
+The environment is sufficient for the initial lab.
 
-Next session after that: install missing tools using current official instructions, write one small Terraform example together, and run Checkov. Record findings rather than expecting an immediately clean scan.
+Use uv to isolate Python dependencies from the system Python.
+
+The Git repository uses HTTPS.
+Git author identity is configured locally.
+Push authentication remains unverified.
+
+Detailed environment evidence is recorded in implementation.md.
+
+## Current and next session
+
+Current session: 1B.
+
+Remaining tasks:
+
+1. Review documentation changes.
+2. Stage and commit the changes.
+3. Push the documentation branch.
+4. Create and review a pull request.
+5. Record the final result and merge the changes.
+
+Next implementation session: 2A.
+
+Goal: Write a small AWS S3 Terraform configuration,
+starting with public access blocking or versioning.
+
+Terraform installation and configuration validation
+will be addressed during Period 2.
+
+No AWS deployment is planned.
 
 ## How to resume in a new chat
 
