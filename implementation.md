@@ -283,6 +283,22 @@ On revision `21f59bc`, `block_public_acls = false` produced [one Checkov 3.2.495
 
 On revision `66d6f2e`, restoring `block_public_acls = true` gave [one pass and zero failures or skips](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48063577135) for the same check and resource. `gh pr checks 17 --required` exited 0. GitHub returned `mergeStateStatus: CLEAN` for the corrected revision. `git diff --exit-code origin/main -- configs .github/workflows/security-checks.yml` confirmed the restored configuration and workflow matched the base. The evidence is GitHub's reported merge eligibility for both revisions. No merge request was submitted and no AWS resources were deployed.
 
+### Session 6A — Reproduce from a fresh checkout
+
+On 2026-12-08, Codex ran the checks directly on the Ubuntu 26.04.1 LTS student VM (x86_64, VMware). A new `git clone --branch main --single-branch` from GitHub checked out `d7591cc`, the merge of [PR #17](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/17). The clone started clean with no `.venv` or `configs/.terraform`. Git 2.53.0, Terraform 1.14.7, and uv 0.13.10 were already available on the VM.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `terraform -chdir=configs init -backend=false -input=false -lockfile=readonly -no-color` | 0 | Downloaded and installed the signed AWS provider 6.75.0 from the existing lock file |
+| `terraform -chdir=configs fmt -check -diff` | 0 | No formatting differences |
+| `terraform -chdir=configs validate -no-color` | 0 | Configuration valid |
+| `uv venv --python 3.12.16 .venv` | 0 | Fresh virtual environment using Python 3.12.16 |
+| `uv pip install --python .venv/bin/python 'checkov==3.2.495'` | 0 | Fresh Checkov 3.2.495 install with a separate uv cache |
+
+Repeated the Session 3B copy, edit, scan, and restore steps using `.venv/bin/checkov --directory "$scan_dir" --framework terraform --check CKV_AWS_53 --skip-download --output json`. The baseline, temporary violation, restored copy, and final `configs/` scan exited `0 → 1 → 0 → 0`. The JSON reported exactly one result in each scan for `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab` at `main.tf:5–12`, with zero skips and parse errors. Only the temporary violation failed. The restored copy matched the original byte for byte and the tracked checkout was clean. No AWS resources were deployed.
+
+For hosted evidence from the preceding session, see the [required-check failure](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48063369785), the [corrected run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48063577135), and the [passing PR #17 head](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48063816647).
+
 Copy this short entry after real work:
 - Date and task:
 - Commit / PR:
@@ -297,6 +313,22 @@ Store only useful sanitized logs/screenshots under docs/evidence when they exist
 
 
 
-## Presentation rehearsal
+## Session 6B — Presentation rehearsal
 
-Show the configuration, explain one selected rule, demonstrate a failed check, fix the violation, and show it passing. Demonstrate merge blocking only if verified. Explain remaining limitations and repeat from a clean checkout before presenting.
+Codex ran the terminal demonstration on the student VM from the Session 6A clone. The compact scans showed one pass, the expected failure at exit 1, and one pass after the fix. Both GitHub run lookups returned the expected conclusions. Use this order for a short presentation.
+
+| Show | Say |
+| --- | --- |
+| `configs/main.tf`, then the baseline scan | “Terraform describes an S3 bucket and its public-access settings. Checkov tests one requirement here. It expects public ACL blocking to be enabled.” |
+| Change `block_public_acls` to `false` in a temporary copy | “The setting is valid Terraform syntax, but Checkov finds the policy violation. The output names `CKV_AWS_53`, the resource, and the file.” |
+| Restore `true` and rerun the scan | “The same rule now passes. The configuration in the repository still passes.” |
+| Open the [failed](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48063369785) and [corrected](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48063577135) runs on PR #17 | “GitHub Actions runs the same scan on pull requests. With the required-check rule active, GitHub reported `BLOCKED` on the failed revision and `CLEAN` after the fix.” |
+
+Use the Session 3B temporary-copy commands from the repository root. For readable live output use `--compact` in place of `--output json`. To show the recorded CI conclusions from the terminal:
+
+```sh
+gh run view 48063369785 --json headSha,conclusion,url
+gh run view 48063577135 --json headSha,conclusion,url
+```
+
+Close with the scope of the evidence. The lab verifies one static rule against one S3 resource and tests its required status on GitHub. The runs used Terraform files without deploying AWS resources. Custom Rego and Terraform plan evaluation remain optional extensions.

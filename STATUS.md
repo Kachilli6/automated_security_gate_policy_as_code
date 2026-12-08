@@ -20,7 +20,8 @@ S3 is the example infrastructure being checked, not a service hosted on the VM.
 - Sessions 3A and 3B passed in the assistant environment. Checkov 3.2.495 reported pass → expected fail → pass for `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab`.
 - Student-VM reproduction passed. Terraform 1.14.7 reused AWS provider 6.75.0. Checkov 3.2.495 confirmed the expected exit sequence `0 → 1 → 0` and a final pass on `configs/`. No AWS resources were deployed.
 - Sessions 4A and 4B passed their demonstrations in GitHub Actions. The same PR showed a passing baseline, the expected failure, and a passing correction.
-- Session 5A configured and verified the active ruleset on `main`. Session 5B verified GitHub reported a failing PR as blocked and the corrected PR as eligible to merge. Sessions 6A–7C are pending.
+- Session 5A configured and verified the active ruleset on `main`. Session 5B verified GitHub reported a failing PR as blocked and the corrected PR as eligible to merge.
+- Session 6A reproduced Terraform validation and the Checkov pass → expected fail → pass sequence on the student VM from fresh GitHub clone `d7591cc`. For Session 6B, Codex ran the terminal demo and recorded the presenter cues. The student can rehearse the spoken walkthrough from the notes.
 
 ## Environment and unknowns
 
@@ -42,7 +43,7 @@ Use uv to isolate Python dependencies from the system Python.
 
 The Git repository uses HTTPS.
 Git author identity is configured locally.
-The Period 1 branch was pushed to GitHub. The Terraform CLI was last checked on the student VM during Session 1A.
+The Period 1 branch was pushed to GitHub. Session 6A verified Terraform 1.14.7 and Checkov 3.2.495 on the student VM.
 
 Detailed environment evidence is recorded in implementation.md.
 
@@ -54,9 +55,11 @@ Period 4 merged in [PR #15](https://github.com/Kachilli6/automated_security_gate
 
 The [Require Checkov on main ruleset](https://github.com/Kachilli6/automated_security_gate_policy_as_code/rules/29017605) is active. GitHub reports `Checkov S3 public access` as a required check on `main`, with GitHub Actions as the expected source and an empty bypass list. Session 5A documentation merged in [PR #16](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/16) at `4444192`.
 
-Session 5B evidence is open for review in [PR #17](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/17) from `lab/session-5b-merge-gate`. GitHub returned `BLOCKED` for failing revision `21f59bc` and `CLEAN` after the correction at `66d6f2e`. No blocker for review.
+Session 5B evidence merged in [PR #17](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/17) at `d7591cc`. GitHub returned `BLOCKED` for failing revision `21f59bc` and `CLEAN` after the correction at `66d6f2e`.
 
-Next task: review PR #17, then reproduce the Terraform and Checkov checks from a fresh checkout in Session 6A.
+Session 6A evidence and the Session 6B presenter notes are on `lab/session-6-reproduction` for PR review. No blocker for review.
+
+Next task: review the Session 6 PR, then rehearse the spoken walkthrough. Period 7 is optional.
 
 ## How to resume in a new chat
 
