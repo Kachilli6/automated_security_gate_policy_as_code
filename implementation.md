@@ -275,6 +275,12 @@ Both readback commands exited 0. `gh api repos/{owner}/{repo}/rulesets/29017605`
 
 `gh pr checks 16 --required --watch --interval 10` exited 0 and showed the [required Checkov job passing](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48060931116/job/147458488626). See [the CLI troubleshooting entry](troubleshooting.md#github-cli-rejected-the-json-flag-for-pr-checks) for the flag error and fix.
 
+### Session 5B — Verify the required check blocks merging
+
+On 2026-12-08, [PR #17](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/17) targeted `main` under active ruleset `29017605`. The authenticated account had the `ADMIN` repository role and the ruleset's bypass list was empty. A temporary worktree isolated the deliberate change from the student's checkout.
+
+On revision `21f59bc`, `block_public_acls = false` produced [one Checkov 3.2.495 failure](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48063369785) and process exit 1. The log identified `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab` at `main.tf:5–12`. `gh pr checks 17 --required --watch --interval 10` exited 1 and listed the failed job. `gh pr view 17 --json isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup` showed an open, non-draft PR with `mergeable: MERGEABLE` and `mergeStateStatus: BLOCKED`. GitHub could combine the commits without a conflict, but the required check blocked the merge.
+
 Copy this short entry after real work:
 - Date and task:
 - Commit / PR:
