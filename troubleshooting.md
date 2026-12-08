@@ -12,6 +12,10 @@ On 2026-12-07, uv could not write to its default cache in the sandbox. Setting `
 
 During VM reproduction, the sandbox also blocked `gh pr list` from reaching GitHub and blocked `uv python list --only-installed` from writing its cache lock. GitHub's connector confirmed the PR state, `git fetch origin main` with network access confirmed the merge commit, and the same uv listing succeeded with `UV_CACHE_DIR=/tmp/devsecops-uv-cache`. The verification commands then ran directly on the VM.
 
+## GitHub CLI rejected the JSON flag for PR checks
+
+On 2026-12-08 in Session 5A, Ubuntu's GitHub CLI 2.46.0 returned `unknown flag: --json` for `gh pr checks 16 --required --json name,state,link`. The installed version's help listed `--required` and `--watch`. Running `gh pr checks 16 --required --watch --interval 10` displayed the required Checkov check, reported a pass, and exited 0.
+
 ## Design corrections already identified
 
 - Terraform generates plan JSON; OPA evaluates it. Plan JSON is not simply an HCL syntax tree.

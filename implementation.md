@@ -265,6 +265,16 @@ On 2026-12-07, the [same PR](https://github.com/Kachilli6/automated_security_gat
 
 `gh run watch <run-id> --exit-status` reported failure for the violation and success for the correction. The job logs identified `CKV_AWS_53` on `aws_s3_bucket_public_access_block.lab` at `main.tf:5–12`. The corrected configuration and workflow matched the baseline. No AWS resources were deployed. Required-check merge enforcement remains unverified.
 
+### Session 5A — Require the Checkov job
+
+Using GitHub CLI from the terminal, read the successful check with `gh api repos/{owner}/{repo}/check-runs/146660431254`. GitHub returned the context `Checkov S3 public access` and the GitHub Actions app ID `15368`.
+
+Created the [Require Checkov on main ruleset](https://github.com/Kachilli6/automated_security_gate_policy_as_code/rules/29017605) with `gh api --method POST repos/{owner}/{repo}/rulesets --input /tmp/devsecops-session-5a-ruleset.json`. Its only rule is `required_status_checks`, with the exact context and app ID above. The ruleset is active on `refs/heads/main`, has an empty bypass list, and leaves the optional up-to-date-branch requirement off.
+
+Both readback commands exited 0. `gh api repos/{owner}/{repo}/rulesets/29017605` confirmed the settings and `gh api repos/{owner}/{repo}/rules/branches/main` returned the active required check. Administrators can edit the ruleset. Session 5B will verify the outcome when a failing PR attempts to merge under the active rule.
+
+`gh pr checks 16 --required --watch --interval 10` exited 0 and showed the [required Checkov job passing](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48060931116/job/147458488626). See [the CLI troubleshooting entry](troubleshooting.md#github-cli-rejected-the-json-flag-for-pr-checks) for the flag error and fix.
+
 Copy this short entry after real work:
 - Date and task:
 - Commit / PR:
