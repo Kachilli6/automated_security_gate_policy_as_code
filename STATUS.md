@@ -52,7 +52,7 @@ Period 2 merged in [PR #13](https://github.com/Kachilli6/automated_security_gate
 
 Period 4 merged in [PR #15](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/15) at `b3ae17c`. The deliberate change at `3cdd82b` produced the [expected failure](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/47827925060), and `bebc074` restored the [passing configuration](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/47828106109).
 
-The [Require Checkov on main ruleset](https://github.com/Kachilli6/automated_security_gate_policy_as_code/rules/29017605) is active. GitHub reports `Checkov S3 public access` as a required check on `main`, with GitHub Actions as the expected source and an empty bypass list. Session 5A documentation is on `lab/session-5a-required-check` for PR review.
+The [Require Checkov on main ruleset](https://github.com/Kachilli6/automated_security_gate_policy_as_code/rules/29017605) is active. GitHub reports `Checkov S3 public access` as a required check on `main`, with GitHub Actions as the expected source and an empty bypass list. Session 5A documentation is open for review in [PR #16](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/16).
 
 Next task: in Session 5B, verify that the rule blocks a failing PR for an account subject to it, then restore the passing configuration. The blocked merge demonstration is pending.
 
