@@ -371,17 +371,23 @@ Scope: this is for the lab's root-module S3 resources without `count` or `for_ea
 
 The `OPA S3 Terraform plan` job runs on pull requests with read-only repository access. It pins the Terraform setup action, Terraform 1.14.7, and the OPA 1.11.0 Linux AMD64 binary checksum. The job runs the Rego format, strict compilation, and unit tests before the real-plan suite. The baseline must allow. The other cases must reproduce their expected denials or errors. GitHub's ruleset currently names the existing Checkov job as the required check on `main`.
 
+In [PR #19](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/19), the deliberate revision `7c85dc2` set `ignore_public_acls = false` in a temporary checkout. The [hosted run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48067868852) passed Checkov and the 12 Rego unit tests. The real baseline plan in the OPA job denied with `aws_s3_bucket_public_access_block.lab.ignore_public_acls must be known true`, and the job exited 1.
+
+Restoring the setting in `ab6b47d` made [both hosted jobs pass](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48068057214). The OPA job logged 12 passing unit tests, then evaluator exits `0, 1, 1, 2, 2` for the five cases in the Session 7B table. The job passed because all outcomes matched. The corrected branch's Terraform files and provider lock matched `main`. No saved plans or state were committed, and no AWS resources were deployed.
+
 #### Repeat on the Ubuntu VM
 
 From the repository root, use Terraform 1.14.7, Bash, and `jq`. If OPA is absent, download and verify the same binary as CI before adding it to the current terminal's `PATH`.
 
 ```sh
 mkdir -p artifacts/tools
-curl -fsSL https://github.com/open-policy-agent/opa/releases/download/v1.11.0/opa_linux_amd64_static -o artifacts/tools/opa
-printf '%s  %s\n' 53451e1d1362dbb11d6703c159b05de5cd18278fa4aee0b75a0b9590d573fd0a artifacts/tools/opa | sha256sum --check
-chmod +x artifacts/tools/opa
-export PATH="$PWD/artifacts/tools:$PATH"
+curl -fsSL https://github.com/open-policy-agent/opa/releases/download/v1.11.0/opa_linux_amd64_static -o artifacts/tools/opa &&
+  printf '%s  %s\n' 53451e1d1362dbb11d6703c159b05de5cd18278fa4aee0b75a0b9590d573fd0a artifacts/tools/opa | sha256sum --check &&
+  chmod +x artifacts/tools/opa &&
+  export PATH="$PWD/artifacts/tools:$PATH"
+```
 
+```sh
 opa version
 opa fmt --fail --list policy
 opa check --strict policy

@@ -26,7 +26,7 @@ During the Session 7B probe, `terraform init` exited 1 with `disk quota exceeded
 - A failed workflow does not enforce merging without required-check settings.
 - Deliberate violations belong outside the normal scan target.
 - S3 default encryption and a custom requirement for SSE-KMS are different.
-- If OPA is added, successful evaluation alone does not mean its decision allows the change.
+- The OPA command can evaluate a plan successfully and still return a policy denial. Read the decision and the evaluator's exit code.
 
 These are design findings, not verified runtime fixes.
 

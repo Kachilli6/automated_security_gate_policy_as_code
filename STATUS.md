@@ -22,7 +22,7 @@ S3 is the example infrastructure being checked, not a service hosted on the VM.
 - Sessions 4A and 4B passed their demonstrations in GitHub Actions. The same PR showed a passing baseline, the expected failure, and a passing correction.
 - Session 5A configured and verified the active ruleset on `main`. Session 5B verified GitHub reported a failing PR as blocked and the corrected PR as eligible to merge.
 - Session 6A reproduced Terraform validation and the Checkov pass → expected fail → pass sequence on the student VM from fresh GitHub clone `d7591cc`. For Session 6B, Codex ran the terminal demo and recorded the presenter cues. The student can rehearse the spoken walkthrough from the notes.
-- Session 7A passed 12 synthetic Rego tests. Session 7B verified real Terraform plan allow, denial, and invalid-input results on the student VM. Hosted verification of Session 7C is in progress.
+- Session 7A passed 12 synthetic Rego tests. Session 7B verified real Terraform plan allow, denial, and invalid-input results on the student VM. Session 7C reproduced those results in GitHub Actions and verified an additional hosted OPA-only violation and its correction.
 
 ## Environment and unknowns
 
@@ -60,7 +60,9 @@ Session 5B evidence merged in [PR #17](https://github.com/Kachilli6/automated_se
 
 Session 6A evidence and the Session 6B presenter notes merged in [PR #18](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/18) at `b3f1827`.
 
-Next task: verify the hosted Period 7 job on `lab/period-7-opa`. [Period 7 commands and evidence](implementation.md#period-7--opa-on-terraform-plans) describe the policy and how to repeat its tests.
+Period 7 is open for review in [PR #19](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/19) from `lab/period-7-opa`. On `7c85dc2` the [OPA-only violation](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48067868852) failed the OPA job while Checkov passed. The [corrected run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48068057214) passed both jobs at `ab6b47d`. Only Checkov is required by the ruleset. No blocker for review.
+
+Next task: walk through the [Period 7 commands and evidence](implementation.md#period-7--opa-on-terraform-plans). Start with the policy decision, then trace the Terraform plan fields it reads and the two PR jobs that verify the result.
 
 ## How to resume in a new chat
 
