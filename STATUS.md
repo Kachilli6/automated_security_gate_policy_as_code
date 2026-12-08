@@ -22,6 +22,7 @@ S3 is the example infrastructure being checked, not a service hosted on the VM.
 - Sessions 4A and 4B passed their demonstrations in GitHub Actions. The same PR showed a passing baseline, the expected failure, and a passing correction.
 - Session 5A configured and verified the active ruleset on `main`. Session 5B verified GitHub reported a failing PR as blocked and the corrected PR as eligible to merge.
 - Session 6A reproduced Terraform validation and the Checkov pass → expected fail → pass sequence on the student VM from fresh GitHub clone `d7591cc`. For Session 6B, Codex ran the terminal demo and recorded the presenter cues. The student can rehearse the spoken walkthrough from the notes.
+- Session 7A passed 12 synthetic Rego tests. Session 7B verified real Terraform plan allow, denial, and invalid-input results on the student VM. Hosted verification of Session 7C is in progress.
 
 ## Environment and unknowns
 
@@ -57,9 +58,9 @@ The [Require Checkov on main ruleset](https://github.com/Kachilli6/automated_sec
 
 Session 5B evidence merged in [PR #17](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/17) at `d7591cc`. GitHub returned `BLOCKED` for failing revision `21f59bc` and `CLEAN` after the correction at `66d6f2e`.
 
-Session 6A evidence and the Session 6B presenter notes are on `lab/session-6-reproduction` for PR review. No blocker for review.
+Session 6A evidence and the Session 6B presenter notes merged in [PR #18](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/18) at `b3f1827`.
 
-Next task: review the Session 6 PR, then rehearse the spoken walkthrough. Period 7 is optional.
+Next task: verify the hosted Period 7 job on `lab/period-7-opa`. [Period 7 commands and evidence](implementation.md#period-7--opa-on-terraform-plans) describe the policy and how to repeat its tests.
 
 ## How to resume in a new chat
 

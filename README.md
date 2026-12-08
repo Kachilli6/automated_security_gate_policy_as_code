@@ -2,11 +2,11 @@
 
 A university and portfolio project about checking infrastructure changes before they are merged.
 
-**Current status:** the Terraform example is in `configs/`, and the selected Checkov rule has a local pass → fail → pass demonstration. See [STATUS.md](STATUS.md) for verification and review status.
+The lab checks a small S3 Terraform configuration locally and on GitHub pull requests. Checkov is the required check on `main`. The Period 7 extension uses OPA to evaluate all four public-access flags in a Terraform-generated plan. See [STATUS.md](STATUS.md) for verification and review status.
 
 ## First presentation milestone
 
-Follow the session-based periods in [project.md](project.md#7-work-plan). With about 5–6 hours per week, build one small S3 Terraform example, demonstrate a Checkov violation and fix locally, and run selected checks on GitHub pull requests. Verify required-check settings and a blocked merge before claiming an enforced gate. OPA/Rego and real Terraform plan evaluation are later extensions. Initial scans do not deploy AWS resources.
+The [presentation rehearsal](implementation.md#session-6b--presentation-rehearsal) walks through the Terraform example, the Checkov violation and fix, and the GitHub merge-gate evidence. The [Period 7 notes](implementation.md#period-7--opa-on-terraform-plans) explain the custom policy extension and how to repeat its tests.
 
 ## Repository map
 
@@ -22,14 +22,10 @@ Follow the session-based periods in [project.md](project.md#7-work-plan). With a
 | [configs/main.tf](configs/main.tf) | Defines the S3 bucket and its Block Public Access settings |
 | [configs/versions.tf](configs/versions.tf) | Declares Terraform and AWS provider version constraints |
 | [configs/.terraform.lock.hcl](configs/.terraform.lock.hcl) | Records the selected provider version and package checksums |
-
-We will add these files when their implementation begins:
-
-| Planned file | Responsibility |
-| --- | --- |
-| `.github/workflows/security-checks.yml` | Run the selected checks on pull requests |
-| `.checkov.yaml` | Optional shared Checkov configuration, if CLI options become repetitive |
-| `policy/s3_policy.rego` and tests | Optional OPA extension after the main demonstration works |
+| [.github/workflows/security-checks.yml](.github/workflows/security-checks.yml) | Runs Checkov and the OPA plan suite on pull requests |
+| [policy/s3.rego](policy/s3.rego) and [policy/s3_test.rego](policy/s3_test.rego) | Define the S3 rule and test it with synthetic inputs |
+| [scripts/evaluate-s3-plan.sh](scripts/evaluate-s3-plan.sh) | Evaluate one plan JSON file and return allow, deny, or execution error |
+| [scripts/test-s3-plan.sh](scripts/test-s3-plan.sh) | Generate and verify safe, violating, and unknown-value plans in a disposable directory |
 
 Terraform reads the `.tf` files in `configs/` together. The [Terraform validation](implementation.md#session-2b--terraform-initialization-and-validation) and [Checkov scan](implementation.md#session-3a--local-checkov-install-and-baseline) instructions can be repeated on the Ubuntu VM. The deliberate violation uses a temporary copy outside `configs/`.
 
