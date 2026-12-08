@@ -332,3 +332,67 @@ gh run view 48063577135 --json headSha,conclusion,url
 ```
 
 Close with the scope of the evidence. The lab verifies one static rule against one S3 resource and tests its required status on GitHub. The runs used Terraform files without deploying AWS resources. Custom Rego and Terraform plan evaluation remain optional extensions.
+
+## Period 7 — OPA on Terraform plans
+
+The Checkov job reads HCL and tests `block_public_acls`. The custom OPA job reads Terraform's plan JSON and requires all four public-access flags to be known `true` on the block associated with each planned S3 bucket. The input path is `configs/` → `terraform plan -out=lab.tfplan` → `terraform show -json lab.tfplan` → `data.lab.s3.decision`. The decision contains `valid_input`, `allow`, and `violations`. The Bash evaluator returns 0 only for an explicit, valid allow, 1 for a policy denial, and 2 for invalid input or evaluation failure.
+
+### Session 7A — Rego and synthetic unit tests
+
+[The policy](policy/s3.rego) expects a complete, non-errored Terraform plan in JSON format 1.x with at least one managed S3 bucket. It checks the planned resources in `resource_changes`, excludes pure deletes, and requires each bucket to have one matching public-access block. [The synthetic tests](policy/s3_test.rego) cover compliant input, each disabled flag, missing and unknown flags, missing or deleted blocks, wrong references, a second unprotected bucket, known target IDs, and invalid plans.
+
+On 2026-12-08, the Ubuntu student VM ran OPA 1.11.0 with Rego v1. These commands exited 0 and all 12 tests passed.
+
+```sh
+opa fmt --fail --list policy
+opa check --strict policy
+opa test --fail-on-empty -v policy
+```
+
+### Session 7B — Terraform-generated plans
+
+On the VM, Terraform 1.14.7 installed signed AWS provider 6.75.0 from the read-only lock file. The [test script](scripts/test-s3-plan.sh) copies the configuration into a disposable directory and adds an isolated provider configuration. It disables remote state initialization and resource refresh, clears inherited credentials and Terraform settings, sets dummy AWS identifiers, and routes AWS endpoints to loopback. Terraform contacts the registry to install the provider. It never runs `apply`. The script uses temporary override files for the negative plans and removes the binary and JSON plans when it exits.
+
+In the baseline plan, `resource_changes[].change.after` contained the four boolean settings. The bucket's ID and the block's bucket target were in `after_unknown`. OPA used the exact `aws_s3_bucket.lab.id` reference from `configuration.root_module.resources` to associate them. A known target must also match the planned bucket ID. An unknown security flag is a denial, even when the bucket link is valid.
+
+| Input to the evaluator | Exit | Observed result on the student VM |
+| --- | --- | --- |
+| Terraform-generated baseline | 0 | Explicit allow. The bucket ID and block target were unknown |
+| Terraform-generated plan with `block_public_acls = false` | 1 | `aws_s3_bucket_public_access_block.lab.block_public_acls must be known true` |
+| Terraform-generated plan with `block_public_acls = aws_s3_bucket.lab.id != ""` | 1 | Terraform marked the flag unknown and OPA returned the same finding |
+| Valid JSON containing `{}` | 2 | Rejected as an invalid plan |
+| Malformed JSON | 2 | OPA reported a parse error |
+
+The test script exited 0 because each case returned its expected status and finding. For a trusted plan JSON you already have, run `bash scripts/evaluate-s3-plan.sh PATH_TO_PLAN_JSON`. Keep saved plans and their JSON private.
+
+Scope: this is for the lab's root-module S3 resources without `count` or `for_each`. For unknown IDs it expects the simple direct bucket reference used in `configs/main.tf`. Terraform's JSON lists references but omits the full expression, so it cannot establish expression equivalence for arbitrary computed associations. This is an offline plan check for the lab, with no test of existing AWS infrastructure or runtime state.
+
+### Session 7C — Run the policy in GitHub Actions
+
+The `OPA S3 Terraform plan` job runs on pull requests with read-only repository access. It pins the Terraform setup action, Terraform 1.14.7, and the OPA 1.11.0 Linux AMD64 binary checksum. The job runs the Rego format, strict compilation, and unit tests before the real-plan suite. The baseline must allow. The other cases must reproduce their expected denials or errors. GitHub's ruleset currently names the existing Checkov job as the required check on `main`.
+
+In [PR #19](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/19), the deliberate revision `7c85dc2` set `ignore_public_acls = false` in a temporary checkout. The [hosted run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48067868852) passed Checkov and the 12 Rego unit tests. The real baseline plan in the OPA job denied with `aws_s3_bucket_public_access_block.lab.ignore_public_acls must be known true`, and the job exited 1.
+
+Restoring the setting in `ab6b47d` made [both hosted jobs pass](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48068057214). The OPA job logged 12 passing unit tests, then evaluator exits `0, 1, 1, 2, 2` for the five cases in the Session 7B table. The job passed because all outcomes matched. The corrected branch's Terraform files and provider lock matched `main`. No saved plans or state were committed, and no AWS resources were deployed.
+
+#### Repeat on the Ubuntu VM
+
+From the repository root, use Terraform 1.14.7, Bash, and `jq`. If OPA is absent, download and verify the same binary as CI before adding it to the current terminal's `PATH`.
+
+```sh
+mkdir -p artifacts/tools
+curl -fsSL https://github.com/open-policy-agent/opa/releases/download/v1.11.0/opa_linux_amd64_static -o artifacts/tools/opa &&
+  printf '%s  %s\n' 53451e1d1362dbb11d6703c159b05de5cd18278fa4aee0b75a0b9590d573fd0a artifacts/tools/opa | sha256sum --check &&
+  chmod +x artifacts/tools/opa &&
+  export PATH="$PWD/artifacts/tools:$PATH"
+```
+
+```sh
+opa version
+opa fmt --fail --list policy
+opa check --strict policy
+opa test --fail-on-empty -v policy
+TMPDIR="$PWD/artifacts" bash scripts/test-s3-plan.sh
+```
+
+Use the ignored workspace directory for the Terraform scratch files on this VM. See the [provider extraction troubleshooting entry](troubleshooting.md#aws-provider-extraction-exceeded-the-vms-temporary-filesystem-limit).

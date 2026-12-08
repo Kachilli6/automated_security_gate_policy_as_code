@@ -105,7 +105,7 @@ This outline is retained for academic documentation only. Do not use it to sched
 
 ## 8. Current progress
 
-Period 2 added the S3 Terraform example and provider requirements. Period 3 verified a local Checkov pass → expected fail → pass for `CKV_AWS_53` in the assistant environment. Read STATUS.md for review state and implementation.md for verification evidence.
+Periods 2–6 built and reproduced the S3 Terraform example, the Checkov demonstration, and the required-check evidence. Period 7 adds an OPA policy for Terraform-generated plans. Read STATUS.md for review state and implementation.md for verification evidence.
 
 ## 9. Problems and bugs
 
@@ -128,4 +128,4 @@ A known compliant example passes selected checks; a deliberate violation produce
 
 Review workflow and scanner changes, use minimal CI permissions and pinned dependencies, and do not run cloud deployment in PR jobs. A repository owner can change rules or bypass settings; this lab does not protect against a malicious administrator.
 
-If OPA is added, label synthetic fixtures, require an explicit allow decision, and test violations and invalid inputs. Before claiming real plan integration, verify Terraform-generated data, unknown-value handling, and correct associations between buckets and their separate protection resources.
+The OPA tests label synthetic fixtures, require an explicit allow decision, and cover violations and invalid inputs. The Period 7 notes describe how the real plan represents unknown values and how the policy associates lab buckets with their separate public-access blocks.

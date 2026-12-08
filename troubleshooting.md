@@ -16,13 +16,17 @@ During VM reproduction, the sandbox also blocked `gh pr list` from reaching GitH
 
 On 2026-12-08 in Session 5A, Ubuntu's GitHub CLI 2.46.0 returned `unknown flag: --json` for `gh pr checks 16 --required --json name,state,link`. The installed version's help listed `--required` and `--watch`. Running `gh pr checks 16 --required --watch --interval 10` displayed the required Checkov check, reported a pass, and exited 0.
 
+## AWS provider extraction exceeded the VM's temporary filesystem limit
+
+During the Session 7B probe, `terraform init` exited 1 with `disk quota exceeded` while extracting AWS provider 6.75.0. The VM's `/tmp` was a 1.7 GiB tmpfs with about 505 MiB free. The workspace was on a filesystem with 20 GiB available. A retry in the ignored workspace `artifacts/` directory installed the same signed provider and generated the plan. For the repeatable suite, use `mkdir -p artifacts` and `TMPDIR="$PWD/artifacts" bash scripts/test-s3-plan.sh`.
+
 ## Design corrections already identified
 
 - Terraform generates plan JSON; OPA evaluates it. Plan JSON is not simply an HCL syntax tree.
 - A failed workflow does not enforce merging without required-check settings.
 - Deliberate violations belong outside the normal scan target.
 - S3 default encryption and a custom requirement for SSE-KMS are different.
-- If OPA is added, successful evaluation alone does not mean its decision allows the change.
+- The OPA command can evaluate a plan successfully and still return a policy denial. Read the decision and the evaluator's exit code.
 
 These are design findings, not verified runtime fixes.
 
