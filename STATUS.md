@@ -60,9 +60,11 @@ Session 5B evidence merged in [PR #17](https://github.com/Kachilli6/automated_se
 
 Session 6A evidence and the Session 6B presenter notes merged in [PR #18](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/18) at `b3f1827`.
 
-Period 7 is open for review in [PR #19](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/19) from `lab/period-7-opa`. On `7c85dc2` the [OPA-only violation](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48067868852) failed the OPA job while Checkov passed. The [corrected run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48068057214) passed both jobs at `ab6b47d`. Only Checkov is required by the ruleset. No blocker for review.
+Period 7 merged in [PR #19](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/19) at `73ffe78`. The [OPA-only violation](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48067868852) failed the OPA job while Checkov passed. The [corrected run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48068057214) passed both jobs. Only Checkov is required by the ruleset.
 
-Next task: walk through the [Period 7 commands and evidence](implementation.md#period-7--opa-on-terraform-plans). Start with the policy decision, then trace the Terraform plan fields it reads and the two PR jobs that verify the result.
+The S3 versioning extension is open for review in [PR #20](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/20). Terraform validation, Checkov, all 14 Rego tests, and the offline plan demonstration passed in the assistant environment. No blocker for review. See [commands and evidence](implementation.md#s3-versioning-extension).
+
+Next task: review the versioning PR and rehearse the offline versioning demonstration on the student VM.
 
 ## How to resume in a new chat
 
