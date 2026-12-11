@@ -28,3 +28,5 @@ The [presentation rehearsal](implementation.md#session-6b--presentation-rehearsa
 | [scripts/test-s3-plan.sh](scripts/test-s3-plan.sh) | Generate and verify safe, violating, and unknown-value plans in a disposable directory |
 
 Terraform reads the `.tf` files in `configs/` together. The [Terraform validation](implementation.md#session-2b--terraform-initialization-and-validation) and [Checkov scan](implementation.md#session-3a--local-checkov-install-and-baseline) instructions can be repeated on the Ubuntu VM. The deliberate violation uses a temporary copy outside `configs/`.
+
+Final demonstration
