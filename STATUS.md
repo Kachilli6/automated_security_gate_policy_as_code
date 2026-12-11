@@ -83,3 +83,7 @@ Update this file, keeping it short:
 - Any changed scope, time budget, or deadline.
 
 Keep actual test evidence in implementation.md and reproduced bugs in troubleshooting.md. Do not mark planned work as complete.
+
+## Checkov versioning proposal
+
+PR #21 proposes adding CKV_AWS_21 to the existing required Checkov job. Hosted verification and a controlled negative versioning test remain to be confirmed. Next: inspect PR checks and test a deliberate violation before relying on the new coverage.
