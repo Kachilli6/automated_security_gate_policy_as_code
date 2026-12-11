@@ -410,3 +410,7 @@ TMPDIR="$PWD/artifacts" bash scripts/test-s3-plan.sh
 ```
 
 The assistant run used AWS provider 6.75.0 and exited 0. OPA allowed the baseline plan, denied the isolated `Suspended` plan with `aws_s3_bucket_versioning.lab.versioning_configuration.status must be known Enabled`, and allowed the restored plan. The original ACL and invalid-input cases also returned their expected results. The script uses dummy credentials and local AWS endpoints. No resources were deployed. This extension has yet to be reproduced on the student VM.
+
+## Proposed Checkov versioning check
+
+PR #21 adds `CKV_AWS_21` alongside `CKV_AWS_53` in the existing Checkov job. The job name remains unchanged to match the existing required status check. Verify the passing scan identifies the versioning resource and separately test a deliberate versioning violation; neither outcome is claimed here. No AWS deployment is needed.
