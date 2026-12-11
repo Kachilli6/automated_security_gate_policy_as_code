@@ -369,11 +369,17 @@ Scope: this is for the lab's root-module S3 resources without `count` or `for_ea
 
 ### Session 7C — Run the policy in GitHub Actions
 
-The `OPA S3 Terraform plan` job runs on pull requests with read-only repository access. It pins the Terraform setup action, Terraform 1.14.7, and the OPA 1.11.0 Linux AMD64 binary checksum. The job runs the Rego format, strict compilation, and unit tests before the real-plan suite. The baseline must allow. The other cases must reproduce their expected denials or errors. GitHub's ruleset currently names the existing Checkov job as the required check on `main`.
+The `OPA S3 Terraform plan` job runs on pull requests with read-only repository access. It pins the Terraform setup action, Terraform 1.14.7, and the OPA 1.11.0 Linux AMD64 binary checksum. The job runs the Rego format, strict compilation, and unit tests before the real-plan suite. The baseline must allow. The other cases must reproduce their expected denials or errors. At the time of this demonstration, Checkov was the only required job.
 
 In [PR #19](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/19), the deliberate revision `7c85dc2` set `ignore_public_acls = false` in a temporary checkout. The [hosted run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48067868852) passed Checkov and the 12 Rego unit tests. The real baseline plan in the OPA job denied with `aws_s3_bucket_public_access_block.lab.ignore_public_acls must be known true`, and the job exited 1.
 
 Restoring the setting in `ab6b47d` made [both hosted jobs pass](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48068057214). The OPA job logged 12 passing unit tests, then evaluator exits `0, 1, 1, 2, 2` for the five cases in the Session 7B table. The job passed because all outcomes matched. The corrected branch's Terraform files and provider lock matched `main`. No saved plans or state were committed, and no AWS resources were deployed.
+
+#### Required checks and failure logs
+
+On 2026-12-11, the [main ruleset](https://github.com/Kachilli6/automated_security_gate_policy_as_code/rules/29017605) was updated to require both jobs from the GitHub Actions app. The effective rules endpoint, `gh api repos/{owner}/{repo}/rules/branches/main`, returned both job names. `gh pr checks 21 --required` listed both jobs as passing.
+
+On a pull request, open **Checks**, select **OPA S3 Terraform plan**, and expand **Test real Terraform plans and evaluation errors**. The [archived failed job](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48067868852/job/147482552127#step:6:1) shows the failing setting and exit code. The assistant verified the log through `gh api repos/{owner}/{repo}/actions/jobs/147482552127/logs`.
 
 #### Repeat on the Ubuntu VM
 

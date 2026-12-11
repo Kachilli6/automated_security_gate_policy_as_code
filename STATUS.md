@@ -54,17 +54,17 @@ Period 2 merged in [PR #13](https://github.com/Kachilli6/automated_security_gate
 
 Period 4 merged in [PR #15](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/15) at `b3ae17c`. The deliberate change at `3cdd82b` produced the [expected failure](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/47827925060), and `bebc074` restored the [passing configuration](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/47828106109).
 
-The [Require Checkov on main ruleset](https://github.com/Kachilli6/automated_security_gate_policy_as_code/rules/29017605) is active. GitHub reports `Checkov S3 public access` as a required check on `main`, with GitHub Actions as the expected source and an empty bypass list. Session 5A documentation merged in [PR #16](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/16) at `4444192`.
+The [main ruleset](https://github.com/Kachilli6/automated_security_gate_policy_as_code/rules/29017605) requires both `Checkov S3 public access` and `OPA S3 Terraform plan` from GitHub Actions and has an empty bypass list. GitHub reported both required checks passing on [PR #21](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/21). Session 5A documentation merged in [PR #16](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/16) at `4444192`.
 
 Session 5B evidence merged in [PR #17](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/17) at `d7591cc`. GitHub returned `BLOCKED` for failing revision `21f59bc` and `CLEAN` after the correction at `66d6f2e`.
 
 Session 6A evidence and the Session 6B presenter notes merged in [PR #18](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/18) at `b3f1827`.
 
-Period 7 merged in [PR #19](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/19) at `73ffe78`. The [OPA-only violation](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48067868852) failed the OPA job while Checkov passed. The [corrected run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48068057214) passed both jobs. Only Checkov is required by the ruleset.
+Period 7 merged in [PR #19](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/19) at `73ffe78`. The [OPA-only violation](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48067868852) failed the OPA job while Checkov passed. The [corrected run](https://github.com/Kachilli6/automated_security_gate_policy_as_code/actions/runs/48068057214) passed both jobs.
 
-The S3 versioning extension is open for review in [PR #20](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/20). Terraform validation, Checkov, all 14 Rego tests, and the offline plan demonstration passed in the assistant environment. No blocker for review. See [commands and evidence](implementation.md#s3-versioning-extension).
+The S3 versioning extension merged in [PR #20](https://github.com/Kachilli6/automated_security_gate_policy_as_code/pull/20) at `7ca321f`. Terraform validation, Checkov, all 14 Rego tests, and the offline plan demonstration passed in the assistant environment. Both jobs passed in GitHub Actions. See [commands and evidence](implementation.md#s3-versioning-extension).
 
-Next task: review the versioning PR and rehearse the offline versioning demonstration on the student VM.
+Ruleset documentation is on `lab/require-opa-on-main` for review. No blocker. Next task: rehearse the offline versioning demonstration on the student VM and open the failed OPA step in GitHub Actions.
 
 ## How to resume in a new chat
 

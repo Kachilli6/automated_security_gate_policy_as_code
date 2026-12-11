@@ -2,7 +2,7 @@
 
 A university and portfolio project about checking infrastructure changes before they are merged.
 
-The lab checks a small S3 Terraform configuration locally and on GitHub pull requests. Checkov is the required check on `main`. OPA evaluates all four public-access flags and checks that each planned bucket has versioning enabled. See [STATUS.md](STATUS.md) for verification and review status.
+The lab checks a small S3 Terraform configuration locally and on GitHub pull requests. Both Checkov and OPA must pass before merging a pull request into `main`. OPA evaluates all four public-access flags and checks that each planned bucket has versioning enabled. See [STATUS.md](STATUS.md) for verification and review status.
 
 ## First presentation milestone
 
@@ -19,7 +19,7 @@ The [presentation rehearsal](implementation.md#session-6b--presentation-rehearsa
 | [troubleshooting.md](troubleshooting.md) | Reproduced errors and verified fixes |
 | [README.md](README.md) | Project overview and navigation |
 | [.gitignore](.gitignore) | Excludes state, plans, credentials, and generated files |
-| [configs/main.tf](configs/main.tf) | Defines the S3 bucket and its Block Public Access settings |
+| [configs/main.tf](configs/main.tf) | Defines the S3 bucket, Block Public Access settings, and versioning |
 | [configs/versions.tf](configs/versions.tf) | Declares Terraform and AWS provider version constraints |
 | [configs/.terraform.lock.hcl](configs/.terraform.lock.hcl) | Records the selected provider version and package checksums |
 | [.github/workflows/security-checks.yml](.github/workflows/security-checks.yml) | Runs Checkov and the OPA plan suite on pull requests |
