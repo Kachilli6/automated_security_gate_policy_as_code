@@ -26,7 +26,7 @@ jobs:
       - name: Scan Terraform configurations
         run: |
           checkov --version
-          checkov --directory configs --framework terraform --check CKV_AWS_53 --skip-download --compact
+          checkov --directory configs --framework terraform --check CKV_AWS_53,CKV_AWS_21 --skip-download --compact
 
   opa:
     name: OPA S3 Terraform plan
