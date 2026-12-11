@@ -93,6 +93,27 @@ jq -e '[
 ] == [true]' "$scratch/plan.json" >/dev/null
 verify_decision "Plan with an unknown security flag" 1 "$expected_message"
 
+cat > "$scratch/scenario_override.tf" <<'HCL'
+resource "aws_s3_bucket_versioning" "lab" {
+  versioning_configuration {
+    status = "Suspended"
+  }
+}
+HCL
+generate_plan suspended-versioning
+jq -e '[
+  .resource_changes[]
+  | select(.address == "aws_s3_bucket_versioning.lab")
+  | .change.after.versioning_configuration[0].status
+] == ["Suspended"]' "$scratch/plan.json" >/dev/null
+verify_decision "Plan with versioning suspended" 1 \
+  'aws_s3_bucket_versioning.lab.versioning_configuration.status must be known Enabled'
+
+# Empty only the temporary override to restore the baseline configuration.
+: > "$scratch/scenario_override.tf"
+generate_plan restored-versioning
+verify_decision "Plan with versioning restored" 0
+
 printf '{}\n' > "$scratch/plan.json"
 verify_decision "JSON that is not a Terraform plan" 2
 printf '{broken\n' > "$scratch/plan.json"

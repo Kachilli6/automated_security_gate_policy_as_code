@@ -10,3 +10,11 @@ resource "aws_s3_bucket_public_access_block" "lab" {
   block_public_policy     = true
   restrict_public_buckets = true
 }
+
+resource "aws_s3_bucket_versioning" "lab" {
+  bucket = aws_s3_bucket.lab.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}

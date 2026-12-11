@@ -396,3 +396,17 @@ TMPDIR="$PWD/artifacts" bash scripts/test-s3-plan.sh
 ```
 
 Use the ignored workspace directory for the Terraform scratch files on this VM. See the [provider extraction troubleshooting entry](troubleshooting.md#aws-provider-extraction-exceeded-the-vms-temporary-filesystem-limit).
+
+## S3 versioning extension
+
+The Terraform example attaches an `aws_s3_bucket_versioning` resource to the lab bucket. OPA requires exactly one such resource per planned bucket and a known `versioning_configuration.status` of `Enabled`. The existing OPA pull-request job exercises the new rule through the same plan test script.
+
+In the assistant environment, `terraform fmt -check -diff configs`, `terraform -chdir=configs validate -no-color`, and the existing Checkov `CKV_AWS_53` scan passed. OPA 1.11.0 passed formatting, strict compilation, and all 14 Rego tests.
+
+Run the same offline suite using Terraform 1.14.7 and OPA 1.11.0 on `PATH`.
+
+```sh
+TMPDIR="$PWD/artifacts" bash scripts/test-s3-plan.sh
+```
+
+The assistant run used AWS provider 6.75.0 and exited 0. OPA allowed the baseline plan, denied the isolated `Suspended` plan with `aws_s3_bucket_versioning.lab.versioning_configuration.status must be known Enabled`, and allowed the restored plan. The original ACL and invalid-input cases also returned their expected results. The script uses dummy credentials and local AWS endpoints. No resources were deployed. This extension has yet to be reproduced on the student VM.

@@ -59,6 +59,13 @@ blocks contains resource if {
 	resource.type == "aws_s3_bucket_public_access_block"
 }
 
+versioning contains resource if {
+	some resource in present_resources
+	resource.type == "aws_s3_bucket_versioning"
+}
+
+bucket_controls := blocks | versioning
+
 root_resource(resource) if {
 	resource.address == sprintf("%s.%s", [resource.type, resource.name])
 }
@@ -73,7 +80,7 @@ violations contains "The lab plan must contain a managed S3 bucket" if {
 }
 
 violations contains sprintf("%s must be a root S3 resource without count or for_each", [resource.address]) if {
-	some resource in (buckets | blocks)
+	some resource in (buckets | bucket_controls)
 	not root_resource(resource)
 }
 
@@ -83,9 +90,29 @@ violations contains sprintf("%s must have exactly one associated public access b
 	count(associated) != 1
 }
 
-violations contains sprintf("%s must reference a planned S3 bucket", [block.address]) if {
-	some block in blocks
-	not linked_to_any_bucket(block)
+violations contains sprintf("%s must reference a planned S3 bucket", [resource.address]) if {
+	some resource in bucket_controls
+	not linked_to_any_bucket(resource)
+}
+
+violations contains sprintf("%s must have exactly one associated versioning resource", [bucket.address]) if {
+	some bucket in buckets
+	associated := {resource.address | some resource in versioning; linked(resource, bucket)}
+	count(associated) != 1
+}
+
+violations contains sprintf("%s.versioning_configuration.status must be known Enabled", [resource.address]) if {
+	some resource in versioning
+	not versioning_enabled(resource.change)
+}
+
+versioning_enabled(change) if {
+	[configuration] := change.after.versioning_configuration
+	configuration.status == "Enabled"
+	is_object(change.after_unknown)
+	[unknown] := object.get(change.after_unknown, "versioning_configuration", [{}])
+	is_object(unknown)
+	object.get(unknown, "status", false) == false
 }
 
 violations contains sprintf("%s.%s must be known true", [block.address, flag]) if {
@@ -100,16 +127,16 @@ known_true(change, flag) if {
 	change.after[flag] == true
 }
 
-linked_to_any_bucket(block) if {
+linked_to_any_bucket(resource) if {
 	some bucket in buckets
-	linked(block, bucket)
+	linked(resource, bucket)
 }
 
-linked(block, bucket) if {
-	root_resource(block)
+linked(resource, bucket) if {
+	root_resource(resource)
 	root_resource(bucket)
 	some config in input.configuration.root_module.resources
-	config.address == block.address
+	config.address == resource.address
 	references := config.expressions.bucket.references
 	is_array(references)
 	id_reference := sprintf("%s.id", [bucket.address])
@@ -117,22 +144,22 @@ linked(block, bucket) if {
 	every reference in references {
 		reference in {bucket.address, id_reference}
 	}
-	consistent_target(block.change, bucket.change)
+	consistent_target(resource.change, bucket.change)
 }
 
 # New bucket names and IDs can be unknown until apply. In that case the exact
 # configuration reference above is the available association evidence.
-consistent_target(block, bucket) if {
-	block.after_unknown.bucket == true
+consistent_target(resource, bucket) if {
+	resource.after_unknown.bucket == true
 	bucket.after_unknown.id == true
 }
 
-consistent_target(block, bucket) if {
-	is_object(block.after_unknown)
+consistent_target(resource, bucket) if {
+	is_object(resource.after_unknown)
 	is_object(bucket.after_unknown)
-	object.get(block.after_unknown, "bucket", false) == false
+	object.get(resource.after_unknown, "bucket", false) == false
 	object.get(bucket.after_unknown, "id", false) == false
-	is_string(block.after.bucket)
-	block.after.bucket != ""
-	block.after.bucket == bucket.after.id
+	is_string(resource.after.bucket)
+	resource.after.bucket != ""
+	resource.after.bucket == bucket.after.id
 }

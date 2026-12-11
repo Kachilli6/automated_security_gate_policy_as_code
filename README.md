@@ -2,7 +2,7 @@
 
 A university and portfolio project about checking infrastructure changes before they are merged.
 
-The lab checks a small S3 Terraform configuration locally and on GitHub pull requests. Checkov is the required check on `main`. The Period 7 extension uses OPA to evaluate all four public-access flags in a Terraform-generated plan. See [STATUS.md](STATUS.md) for verification and review status.
+The lab checks a small S3 Terraform configuration locally and on GitHub pull requests. Checkov is the required check on `main`. OPA evaluates all four public-access flags and checks that each planned bucket has versioning enabled. See [STATUS.md](STATUS.md) for verification and review status.
 
 ## First presentation milestone
 
