@@ -28,9 +28,3 @@ The [presentation rehearsal](implementation.md#session-6b--presentation-rehearsa
 | [scripts/test-s3-plan.sh](scripts/test-s3-plan.sh) | Generate and verify safe, violating, and unknown-value plans in a disposable directory |
 
 Terraform reads the `.tf` files in `configs/` together. The [Terraform validation](implementation.md#session-2b--terraform-initialization-and-validation) and [Checkov scan](implementation.md#session-3a--local-checkov-install-and-baseline) instructions can be repeated on the Ubuntu VM. The deliberate violation uses a temporary copy outside `configs/`.
-
-## How to work
-
-Read STATUS.md for the next task. Make a small branch, run the relevant check locally, record the actual result in implementation.md, then open a pull request. An insecure example must produce the intended finding; a tool error is not a detected policy violation.
-
-A failed CI job blocks merging only when applicable required-check rules are configured. Passing selected checks does not prove complete security. Earlier detailed plans remain available in Git history.
